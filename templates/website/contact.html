@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us - {{ settings.company_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background-color: var(--light-bg);
+        padding: 3rem 0;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 3rem;
+    }
+    .contact-card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 4px 18px rgba(0,0,0,0.02);
+        padding: 2rem;
+        text-align: center;
+        height: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container">
+            <h1 class="fw-bold mb-2">Contact Our Office</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'website:home' %}" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Contact</li>
+                </ol>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container mb-5">
+        <!-- Contact Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="contact-card">
+                    <div class="fs-1 text-primary-color mb-3"><i class="fa-solid fa-phone"></i></div>
+                    <h5 class="fw-bold">Call Us</h5>
+                    <p class="text-muted mb-0">{{ settings.phone }}</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="contact-card">
+                    <div class="fs-1 text-success mb-3"><i class="fa-brands fa-whatsapp"></i></div>
+                    <h5 class="fw-bold">WhatsApp First</h5>
+                    <p class="text-muted mb-0"><a href="https://wa.me/{{ settings.whatsapp_number|cut:'+'|cut:' ' }}" class="text-decoration-none text-success fw-semibold" target="_blank">{{ settings.whatsapp_number }}</a></p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="contact-card">
+                    <div class="fs-1 text-primary-color mb-3"><i class="fa-solid fa-envelope"></i></div>
+                    <h5 class="fw-bold">Email Address</h5>
+                    <p class="text-muted mb-0">{{ settings.email }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-5 mb-5">
+            <!-- Contact Form -->
+            <div class="col-lg-6">
+                <div class="p-4 bg-white border rounded-4 shadow-sm">
+                    <h3 class="fw-bold mb-3 text-dark">Send Us a Message</h3>
+                    <p class="text-muted small mb-4">Complete this quick inquiry form. The submission is logged in our system and generates an instant WhatsApp redirect to start chatting.</p>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Full Name</label>
+                            <input type="text" class="form-control" name="name" required placeholder="Your Name">
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Phone Number</label>
+                                <input type="text" class="form-control" name="phone" required placeholder="e.g. +250 788 000 000">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Email Address</label>
+                                <input type="email" class="form-control" name="email" placeholder="Email Address">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Message Details</label>
+                            <textarea class="form-control" name="message" rows="4" required placeholder="Write details here..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-3"><i class="fa-solid fa-paper-plane me-2"></i>Send & Start WhatsApp Chat</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Map Location / Address -->
+            <div class="col-lg-6">
+                <div class="h-100 bg-white border rounded-4 shadow-sm p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <h3 class="fw-bold mb-3 text-dark">Office Location</h3>
+                        <p class="text-muted"><i class="fa-solid fa-location-dot me-2 text-primary-color"></i> {{ settings.address }}</p>
+                    </div>
+                    <!-- Google Map Placeholder Frame -->
+                    <div class="flex-grow-1 border rounded-3 overflow-hidden mt-3" style="min-height: 280px; position: relative;">
+                        <!-- Open Street Map or standard Google Map static embed simulation -->
+                        <iframe 
+                            src="https://maps.google.com/maps?q=Kigali,%20Rwanda&t=&z=13&ie=UTF8&iwloc=&output=embed" 
+                            width="100%" 
+                            height="100%" 
+                            style="border:0; position: absolute; top: 0; left: 0;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

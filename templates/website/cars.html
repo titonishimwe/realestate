@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Car Rentals - {{ settings.company_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background-color: var(--light-bg);
+        padding: 3rem 0;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 3rem;
+    }
+    .filter-bar {
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.03);
+        border: 1px solid var(--border-color);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container">
+            <h1 class="fw-bold mb-2">Car Rental Catalog</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'website:home' %}" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Car Rental</li>
+                </ol>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container mb-5">
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <form action="{% url 'website:cars_list' %}" method="GET">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label for="filter-brand" class="form-label small fw-bold text-muted">Vehicle Brand/Name</label>
+                        <input type="text" class="form-control" id="filter-brand" name="brand" value="{{ request.GET.brand }}" placeholder="e.g. Toyota">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="filter-transmission" class="form-label small fw-bold text-muted">Transmission</label>
+                        <select class="form-select" id="filter-transmission" name="transmission">
+                            <option value="">Any Transmission</option>
+                            <option value="automatic" {% if request.GET.transmission == 'automatic' %}selected{% endif %}>Automatic</option>
+                            <option value="manual" {% if request.GET.transmission == 'manual' %}selected{% endif %}>Manual</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="filter-fuel" class="form-label small fw-bold text-muted">Fuel Type</label>
+                        <select class="form-select" id="filter-fuel" name="fuel_type">
+                            <option value="">Any Fuel Type</option>
+                            <option value="petrol" {% if request.GET.fuel_type == 'petrol' %}selected{% endif %}>Petrol</option>
+                            <option value="diesel" {% if request.GET.fuel_type == 'diesel' %}selected{% endif %}>Diesel</option>
+                            <option value="hybrid" {% if request.GET.fuel_type == 'hybrid' %}selected{% endif %}>Hybrid</option>
+                            <option value="electric" {% if request.GET.fuel_type == 'electric' %}selected{% endif %}>Electric</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100 py-2"><i class="fa-solid fa-magnifying-glass me-2"></i>Filter Vehicles</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Vehicles Grid -->
+        <div class="row g-4">
+            {% for car in page_obj %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="listing-card">
+                        <div class="card-img-wrapper">
+                            <span class="badge-type">Car Rental</span>
+                            <span class="badge-status">{% if car.availability %}Available{% else %}Booked{% endif %}</span>
+                            <img src="{{ car.image.url }}" class="card-img-top" alt="{{ car.name }}">
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column justify-content-between flex-grow-1">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-muted font-monospace fw-semibold">{{ car.brand }}</span>
+                                    <h5 class="text-primary-color fw-bold mb-0">{{ car.rental_price|floatformat:0 }} RWF/day</h5>
+                                </div>
+                                <h5 class="card-title fw-bold mb-3">
+                                    <a href="{{ car.get_absolute_url }}" class="text-decoration-none text-dark">{{ car.name }}</a>
+                                </h5>
+                            </div>
+                            
+                            <div class="border-top pt-3 mt-auto">
+                                <div class="row text-center g-2 text-muted small mb-3">
+                                    <div class="col-4 border-end">
+                                        <i class="fa-solid fa-gears d-block mb-1 text-primary-color"></i>
+                                        {{ car.get_transmission_display }}
+                                    </div>
+                                    <div class="col-4 border-end">
+                                        <i class="fa-solid fa-chair d-block mb-1 text-primary-color"></i>
+                                        {{ car.seats }} Seats
+                                    </div>
+                                    <div class="col-4">
+                                        <i class="fa-solid fa-gas-pump d-block mb-1 text-primary-color"></i>
+                                        {{ car.get_fuel_type_display }}
+                                    </div>
+                                </div>
+                                
+                                <div class="d-grid">
+                                    <a href="{{ car.get_absolute_url }}" class="btn btn-outline-primary btn-sm">View details & Book</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-5">
+                    <div class="fs-1 text-muted mb-3"><i class="fa-solid fa-car-tunnel"></i></div>
+                    <h4 class="fw-bold">No vehicles found.</h4>
+                    <p class="text-muted">Adjust filters or search criteria.</p>
+                    <a href="{% url 'website:cars_list' %}" class="btn btn-primary mt-2">Reset Filters</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <nav class="mt-5" aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}

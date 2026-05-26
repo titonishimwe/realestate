@@ -1,0 +1,60 @@
+{% extends 'dashboard/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-0">{{ title }}</h3>
+            <p class="text-muted small mb-0">Fill out rental vehicle information, branding model, daily fees, and transmission details.</p>
+        </div>
+        <a href="{% url 'dashboard:car_list' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i>Back to Fleet</a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white max-width-900 mb-5">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="row g-3">
+                <div class="col-12">
+                    {{ form.name|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.brand|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.model|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.transmission|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.fuel_type|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.seats|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.rental_price|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.image|as_crispy_field }}
+                </div>
+                <div class="col-12">
+                    {{ form.description|as_crispy_field }}
+                </div>
+                
+                <div class="col-md-6 mt-3">
+                    {{ form.availability|as_crispy_field }}
+                </div>
+                <div class="col-md-6 mt-3">
+                    {{ form.featured|as_crispy_field }}
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a href="{% url 'dashboard:car_list' %}" class="btn btn-light">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4">Save Vehicle</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

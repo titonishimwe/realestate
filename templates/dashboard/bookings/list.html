@@ -1,0 +1,75 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-0">Inquiries & Visit Bookings</h3>
+            <p class="text-muted small mb-0">Review property visit appointments, car hire requests, and contact inquiries.</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Customer</th>
+                        <th>Inquiry Type</th>
+                        <th>Associated Item</th>
+                        <th>Requested Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ booking.customer_name }}</div>
+                                <div class="text-muted small">{{ booking.phone }}</div>
+                            </td>
+                            <td>
+                                <span class="badge {% if booking.booking_type == 'property' %}bg-primary-light{% else %}bg-success-light text-success{% endif %} small">
+                                    {{ booking.get_booking_type_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="small">
+                                    {% if booking.property %}
+                                        <a href="{% url 'website:property_detail' booking.property.slug %}" target="_blank" class="text-decoration-none fw-semibold text-dark">{{ booking.property.title }}</a>
+                                    {% elif booking.car %}
+                                        <a href="{% url 'website:car_detail' booking.car.slug %}" target="_blank" class="text-decoration-none fw-semibold text-dark">{{ booking.car.name }}</a>
+                                    {% else %}
+                                        <span class="text-muted small">General Inquiry</span>
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>{{ booking.booking_date }}</td>
+                            <td>
+                                {% if booking.status == 'pending' %}
+                                    <span class="badge bg-warning text-dark">Pending Review</span>
+                                {% elif booking.status == 'approved' %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% elif booking.status == 'rejected' %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% else %}
+                                    <span class="badge bg-info text-dark">Suggested Alt</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'dashboard:booking_detail' booking.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-magnifying-glass me-1"></i>Review Inquiry</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                <i class="fa-solid fa-calendar-xmark fs-1 mb-3 text-muted"></i>
+                                <p class="mb-0">No booking requests or contact inquiries found.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-0">Manage Rental Vehicles</h3>
+            <p class="text-muted small mb-0">Add, edit, or remove fleet cars, SUVs, or commercial rental vehicles.</p>
+        </div>
+        <a href="{% url 'dashboard:car_add' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Add Vehicle</a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 80px;">Image</th>
+                        <th>Vehicle Name</th>
+                        <th>Brand/Model</th>
+                        <th>Specs</th>
+                        <th>Daily Rate (RWF)</th>
+                        <th>Status</th>
+                        <th>Featured</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vehicle in cars %}
+                        <tr>
+                            <td>
+                                {% if vehicle.image %}
+                                    <img src="{{ vehicle.image.url }}" alt="{{ vehicle.name }}" class="rounded shadow-sm" style="width: 70px; height: 50px; object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded bg-light text-muted d-flex align-items-center justify-content-center" style="width: 70px; height: 50px; font-size:0.75rem;">No Img</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ vehicle.name }}</div>
+                            </td>
+                            <td>
+                                <div>{{ vehicle.brand }}</div>
+                                <span class="text-muted small" style="font-size:0.75rem;">{{ vehicle.model }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark small">{{ vehicle.get_transmission_display }}</span>
+                                <span class="badge bg-light text-dark small">{{ vehicle.seats }} Seats</span>
+                                <span class="badge bg-light text-dark small">{{ vehicle.get_fuel_type_display }}</span>
+                            </td>
+                            <td class="fw-bold text-dark">{{ vehicle.rental_price|floatformat:0 }}</td>
+                            <td>
+                                {% if vehicle.availability %}
+                                    <span class="badge bg-success">Available</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Booked</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if vehicle.featured %}
+                                    <span class="text-success fw-bold"><i class="fa-solid fa-circle-check"></i> Yes</span>
+                                {% else %}
+                                    <span class="text-muted">No</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-1">
+                                    <a href="{% url 'dashboard:car_edit' vehicle.id %}" class="btn btn-sm btn-outline-primary" title="Edit Vehicle"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="{% url 'dashboard:car_delete' vehicle.id %}" class="btn btn-sm btn-outline-danger" title="Delete Vehicle"><i class="fa-solid fa-trash"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="fa-solid fa-car-burst fs-1 mb-3 text-muted"></i>
+                                <p class="mb-0">No vehicles exist in the fleet. Click "Add Vehicle" to register one.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

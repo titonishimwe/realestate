@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - {{ settings.company_name }}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: {{ settings.primary_color|default:"#0d6efd" }};
+            --secondary-color: {{ settings.secondary_color|default:"#ffc107" }};
+            --primary-rgb: {{ primary_rgb|default:"13, 110, 253" }};
+            --dark-color: #0f172a;
+            --sidebar-width: 260px;
+            --body-font: 'Outfit', sans-serif;
+        }
+
+        body {
+            font-family: var(--body-font);
+            background-color: #f8fafc;
+            color: #334155;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            background-color: var(--dark-color);
+            color: #94a3b8;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-brand {
+            padding: 1.5rem;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.25rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        
+        .sidebar-brand img {
+            max-height: 35px;
+            width: auto;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 1rem 0;
+            margin: 0;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.8rem 1.5rem;
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-link:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .sidebar-link.active {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-left-color: var(--primary-color);
+        }
+
+        .sidebar-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            background-color: rgba(0,0,0,0.1);
+        }
+
+        /* Content Area Layout */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-top {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+
+        .dashboard-body {
+            padding: 2.5rem 2rem;
+            flex-grow: 1;
+        }
+
+        /* Widgets/Cards for statistics */
+        .metric-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.01);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .metric-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        /* Utility helper classes */
+        .bg-primary-light {
+            background-color: rgba(var(--primary-rgb), 0.08) !important;
+            color: var(--primary-color) !important;
+        }
+        
+        /* Mobile adjustment */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .navbar-top {
+                padding: 1rem;
+            }
+            .dashboard-body {
+                padding: 1.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <a href="{% url 'website:home' %}" class="sidebar-brand">
+            {% if settings.logo %}
+                <img src="{{ settings.logo.url }}" alt="{{ settings.company_name }}">
+            {% endif %}
+            <span>{{ settings.company_name }}</span>
+        </a>
+        
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{% url 'dashboard:home' %}" class="sidebar-link {% if active_tab == 'home' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard Home
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard:property_list' %}" class="sidebar-link {% if active_tab == 'properties' %}active{% endif %}">
+                    <i class="fa-solid fa-house-chimney"></i> Manage Properties
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard:car_list' %}" class="sidebar-link {% if active_tab == 'cars' %}active{% endif %}">
+                    <i class="fa-solid fa-car"></i> Manage Fleet
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard:booking_list' %}" class="sidebar-link {% if active_tab == 'bookings' %}active{% endif %}">
+                    <i class="fa-solid fa-calendar-days"></i> Bookings & Inquiries
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard:testimonial_list' %}" class="sidebar-link {% if active_tab == 'testimonials' %}active{% endif %}">
+                    <i class="fa-solid fa-quote-left"></i> Testimonials
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard:site_settings' %}" class="sidebar-link {% if active_tab == 'settings' %}active{% endif %}">
+                    <i class="fa-solid fa-sliders"></i> Site Settings
+                </a>
+            </li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="small mb-1 text-white-50">Admin Area</div>
+            <div class="fw-semibold text-white small mb-2"><i class="fa-solid fa-user me-1 text-success"></i> {{ user.username }}</div>
+            
+            <form action="{% url 'accounts:logout' %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm w-100 text-start py-1" style="font-size:0.8rem;">
+                    <i class="fa-solid fa-sign-out-alt me-1"></i> Sign Out
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Container -->
+    <div class="main-content">
+        <header class="navbar-top">
+            <button class="btn btn-outline-dark d-lg-none" onclick="toggleSidebar()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            
+            <h5 class="fw-bold mb-0 text-dark d-none d-sm-block">Administrative Control Center</h5>
+            
+            <div class="d-flex align-items-center gap-3">
+                <a href="{% url 'website:home' %}" class="btn btn-outline-primary btn-sm px-3" target="_blank">
+                    <i class="fa-solid fa-eye me-1"></i> View Website
+                </a>
+            </div>
+        </header>
+
+        <main class="dashboard-body">
+            {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+    </script>
+</body>
+</html>

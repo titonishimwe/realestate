@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ car.name }} - Car Rentals - {{ settings.company_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .car-gallery {
+        background-color: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        border: 1px solid var(--border-color);
+        padding: 1rem;
+        overflow: hidden;
+    }
+    .car-img-wrapper {
+        position: relative;
+        padding-top: 56.25%;
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: #f1f5f9;
+        margin-bottom: 1rem;
+    }
+    .car-img-wrapper img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .thumb-scroll {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+    .thumb-img {
+        width: 80px;
+        height: 60px;
+        border-radius: 8px;
+        object-fit: cover;
+        cursor: pointer;
+        opacity: 0.6;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+        flex-shrink: 0;
+    }
+    .thumb-img:hover, .thumb-img.active {
+        opacity: 1;
+        border-color: var(--primary-color);
+    }
+    .car-sidebar {
+        background-color: #ffffff;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 4px 25px rgba(0,0,0,0.04);
+        padding: 2rem;
+        position: sticky;
+        top: 100px;
+    }
+    .spec-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .spec-item:last-child {
+        border-bottom: none;
+    }
+    .spec-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background-color: rgba(var(--primary-rgb), 0.08);
+        color: var(--primary-color);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .price-tag {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- Breadcrumb header -->
+    <div class="bg-light border-bottom py-3 mb-4">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'website:home' %}" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'website:cars_list' %}" class="text-decoration-none">Car Rentals</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ car.name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Detail Content -->
+    <div class="container mb-5">
+        <div class="row g-4">
+            <!-- Left Column: Gallery & Description (8 Columns) -->
+            <div class="col-lg-8">
+                <div class="car-gallery mb-4">
+                    <div class="car-img-wrapper">
+                        <img src="{{ car.image.url }}" id="mainCarImg" alt="{{ car.name }}">
+                    </div>
+                    <div class="thumb-scroll">
+                        <img src="{{ car.image.url }}" class="thumb-img active" onclick="switchCarImage(this)" alt="{{ car.name }}">
+                        {% for img in car.images.all %}
+                            <img src="{{ img.image.url }}" class="thumb-img" onclick="switchCarImage(this)" alt="Gallery image">
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <span class="badge bg-primary-light text-primary-color px-3 py-2 rounded mb-2 fw-semibold">{{ car.brand }} {{ car.model }}</span>
+                    <h2 class="fw-bold text-dark">{{ car.name }}</h2>
+                    <p class="text-muted"><i class="fa-solid fa-car text-primary-color me-2"></i> Premium Rental Car in Rwanda</p>
+                </div>
+
+                <div class="mb-4 border-top pt-4">
+                    <h5 class="fw-bold text-dark mb-3">Vehicle Details & Description</h5>
+                    <div class="text-muted" style="line-height:1.8; font-size:1.05rem; white-space: pre-line;">
+                        {{ car.description }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Pricing & Booking Form (4 Columns) -->
+            <div class="col-lg-4">
+                <div class="car-sidebar">
+                    <div class="mb-3">
+                        <span class="text-muted small d-block uppercase fw-bold">Daily Rental Rate</span>
+                        <span class="price-tag">{{ car.rental_price|floatformat:0 }} RWF</span>
+                        <span class="text-muted">/ day</span>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="spec-item">
+                            <span class="spec-icon"><i class="fa-solid fa-gears"></i></span>
+                            <div>
+                                <span class="d-block text-muted small">Transmission</span>
+                                <span class="fw-bold">{{ car.get_transmission_display }}</span>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-icon"><i class="fa-solid fa-chair"></i></span>
+                            <div>
+                                <span class="d-block text-muted small">Seats</span>
+                                <span class="fw-bold">{{ car.seats }} Seater</span>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-icon"><i class="fa-solid fa-gas-pump"></i></span>
+                            <div>
+                                <span class="d-block text-muted small">Fuel Type</span>
+                                <span class="fw-bold">{{ car.get_fuel_type_display }}</span>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-icon"><i class="fa-solid fa-shield-check"></i></span>
+                            <div>
+                                <span class="d-block text-muted small">Availability</span>
+                                <span class="fw-bold">{% if car.availability %}Ready for Hire{% else %}Currently Booked{% endif %}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mb-4">
+                        <a href="{{ whatsapp_link }}" target="_blank" class="btn btn-success btn-lg py-3"><i class="fa-brands fa-whatsapp me-2"></i>Book on WhatsApp</a>
+                        <button class="btn btn-primary btn-lg py-3" data-bs-toggle="modal" data-bs-target="#carBookingModal"><i class="fa-solid fa-calendar-days me-2"></i>Book Vehicle Online</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal fade" id="carBookingModal" tabindex="-1" aria-labelledby="carBookingModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold" id="carBookingModalLabel"><i class="fa-solid fa-calendar-check me-2"></i>Rental Booking Request</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST">
+                    <div class="modal-body p-4">
+                        {% csrf_token %}
+                        <p class="text-muted small">Fill this reservation form. Our rental managers will confirm availability and contact you.</p>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Customer Name</label>
+                            {{ form.customer_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Email Address</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Rental Start Date</label>
+                            {{ form.booking_date }}
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label small fw-bold">Preferred Duration / Notes</label>
+                            {{ form.message }}
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm px-4">Submit Rental Booking</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function switchCarImage(element) {
+        const mainImg = document.getElementById('mainCarImg');
+        mainImg.src = element.src;
+        
+        const thumbs = document.querySelectorAll('.thumb-img');
+        thumbs.forEach(t => t.classList.remove('active'));
+        element.classList.add('active');
+    }
+</script>
+{% endblock %}

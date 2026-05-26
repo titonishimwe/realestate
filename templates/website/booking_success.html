@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Request Sent - {{ settings.company_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-container {
+        max-width: 600px;
+        margin: 5rem auto;
+        text-align: center;
+        background-color: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        border: 1px solid var(--border-color);
+        padding: 3rem;
+    }
+    .success-icon {
+        font-size: 4.5rem;
+        color: #25d366;
+        margin-bottom: 1.5rem;
+        animation: scaleIn 0.5s ease-out;
+    }
+    @keyframes scaleIn {
+        0% { transform: scale(0); }
+        80% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="success-container">
+            <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+            
+            <h2 class="fw-bold mb-3">Booking Submitted!</h2>
+            <p class="text-muted fs-5 mb-4">
+                Thank you, <b>{{ customer_name }}</b>. Your booking request has been successfully recorded in our system.
+                {% if visit_date %}
+                    for <b>{{ visit_date }}</b>.
+                {% endif %}
+            </p>
+            
+            <div class="alert alert-success border-success border-opacity-25 bg-success-light text-start mb-4 py-3">
+                <h6 class="fw-bold mb-2"><i class="fa-brands fa-whatsapp me-2 fs-5"></i>Important: Finalize on WhatsApp</h6>
+                <p class="small mb-0 text-muted" style="line-height:1.5;">To secure your visit date quickly and establish direct communication with our local area managers, please click the button below to send this booking to our WhatsApp line.</p>
+            </div>
+            
+            <div class="d-grid gap-2">
+                <a href="{{ booking_whatsapp_link }}" target="_blank" class="btn btn-success btn-lg py-3 fw-bold">
+                    <i class="fa-brands fa-whatsapp me-2"></i>Send Booking on WhatsApp
+                </a>
+                <a href="{% url 'website:home' %}" class="btn btn-outline-secondary">Return to Homepage</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

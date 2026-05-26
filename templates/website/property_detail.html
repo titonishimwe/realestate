@@ -1,0 +1,380 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ property.title }} - {{ settings.company_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-gallery {
+        background-color: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        border: 1px solid var(--border-color);
+        padding: 1rem;
+        overflow: hidden;
+    }
+    
+    .main-img-wrapper {
+        position: relative;
+        padding-top: 56.25%; /* 16:9 aspect */
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: #f1f5f9;
+        margin-bottom: 1rem;
+    }
+    
+    .main-img-wrapper img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        cursor: zoom-in;
+        transition: transform 0.3s ease;
+    }
+    
+    .thumbnail-scroll {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+    
+    .thumb-img {
+        width: 80px;
+        height: 60px;
+        border-radius: 8px;
+        object-fit: cover;
+        cursor: pointer;
+        opacity: 0.6;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+        flex-shrink: 0;
+    }
+    
+    .thumb-img:hover, .thumb-img.active {
+        opacity: 1;
+        border-color: var(--primary-color);
+    }
+    
+    .detail-sidebar {
+        background-color: #ffffff;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 4px 25px rgba(0,0,0,0.04);
+        padding: 2rem;
+        position: sticky;
+        top: 100px;
+    }
+    
+    .price-tag {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+    
+    .spec-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .spec-item:last-child {
+        border-bottom: none;
+    }
+    
+    .spec-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background-color: rgba(var(--primary-rgb), 0.08);
+        color: var(--primary-color);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .amenities-grid .amenity-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background-color: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 30px;
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+        margin: 0.25rem;
+    }
+    
+    .amenities-grid .amenity-badge.active {
+        background-color: rgba(var(--primary-rgb), 0.08);
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- Breadcrumb header -->
+    <div class="bg-light border-bottom py-3 mb-4">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'website:home' %}" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'website:properties_list' %}" class="text-decoration-none">Properties</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ property.title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Detail Content -->
+    <div class="container mb-5">
+        <div class="row g-4">
+            <!-- Left Side: Gallery and Details (8 Columns) -->
+            <div class="col-lg-8">
+                <!-- Gallery Block -->
+                <div class="detail-gallery mb-4">
+                    <div class="main-img-wrapper" id="mainGalleryWrapper">
+                        <img src="{{ property.featured_image.url }}" id="mainGalleryImg" alt="{{ property.title }}" onclick="openLightbox(this.src)">
+                    </div>
+                    
+                    <!-- Thumbnails list -->
+                    <div class="thumbnail-scroll">
+                        <!-- Primary featured image is first thumbnail -->
+                        <img src="{{ property.featured_image.url }}" class="thumb-img active" onclick="switchGalleryImage(this)" alt="{{ property.title }}">
+                        {% for img in property.images.all %}
+                            <img src="{{ img.image.url }}" class="thumb-img" onclick="switchGalleryImage(this)" alt="Gallery image for {{ property.title }}">
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Title & Location -->
+                <div class="mb-4">
+                    <span class="badge bg-primary-light text-primary-color px-3 py-2 rounded mb-2 fw-semibold">{{ property.get_property_type_display }} - {{ property.get_listing_type_display }}</span>
+                    <h2 class="fw-bold text-dark">{{ property.title }}</h2>
+                    <p class="text-muted fs-5"><i class="fa-solid fa-location-dot me-2 text-primary-color"></i> {{ property.district }}, {{ property.sector }}</p>
+                </div>
+
+                <!-- Amenities Badges -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-dark mb-3">Key Features & Amenities</h5>
+                    <div class="amenities-grid">
+                        <div class="amenity-badge {% if property.furnished %}active{% endif %}">
+                            <i class="fa-solid {% if property.furnished %}fa-check-circle{% else %}fa-circle-xmark{% endif %}"></i> Furnished
+                        </div>
+                        <div class="amenity-badge {% if property.parking %}active{% endif %}">
+                            <i class="fa-solid {% if property.parking %}fa-check-circle{% else %}fa-circle-xmark{% endif %}"></i> Parking Space
+                        </div>
+                        <div class="amenity-badge {% if property.near_road %}active{% endif %}">
+                            <i class="fa-solid {% if property.near_road %}fa-check-circle{% else %}fa-circle-xmark{% endif %}"></i> Near Main Road
+                        </div>
+                        <div class="amenity-badge {% if property.near_city_center %}active{% endif %}">
+                            <i class="fa-solid {% if property.near_city_center %}fa-check-circle{% else %}fa-circle-xmark{% endif %}"></i> Near City Center
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description Block -->
+                <div class="mb-4 border-top pt-4">
+                    <h5 class="fw-bold text-dark mb-3">Property Description</h5>
+                    <div class="text-muted" style="line-height:1.8; font-size:1.05rem; white-space: pre-line;">
+                        {{ property.description }}
+                    </div>
+                </div>
+
+                <!-- Virtual Tour Link (If available) -->
+                {% if property.virtual_tour_url %}
+                    <div class="mb-4 bg-light border p-4 rounded-4 text-center">
+                        <h5 class="fw-bold"><i class="fa-solid fa-vr-cardboard me-2 text-primary-color"></i>Virtual Tour Available</h5>
+                        <p class="text-muted small">Explore this property in 3D right from your device before scheduling a physical visit.</p>
+                        <a href="{{ property.virtual_tour_url }}" target="_blank" class="btn btn-primary"><i class="fa-solid fa-street-view me-2"></i>Launch Virtual Tour</a>
+                    </div>
+                {% endif %}
+
+                <!-- Similar Properties (Bottom Grid) -->
+                {% if similar_properties %}
+                    <div class="border-top pt-5 mt-5">
+                        <h4 class="fw-bold text-dark mb-4">Similar Properties</h4>
+                        <div class="row g-4">
+                            {% for prop in similar_properties %}
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="listing-card">
+                                        <div class="card-img-wrapper" style="padding-top:60%;">
+                                            <span class="badge-type small" style="top:10px;left:10px;">{{ prop.get_listing_type_display }}</span>
+                                            <img src="{{ prop.featured_image.url }}" class="card-img-top" alt="{{ prop.title }}">
+                                        </div>
+                                        <div class="card-body p-3">
+                                            <span class="text-primary-color font-monospace fw-semibold small" style="font-size:0.75rem;">{{ prop.get_property_type_display }}</span>
+                                            <h6 class="fw-bold mb-1"><a href="{{ prop.get_absolute_url }}" class="text-decoration-none text-dark text-truncate d-block">{{ prop.title }}</a></h6>
+                                            <p class="text-primary-color fw-bold small mb-0">{{ prop.price|floatformat:0 }} RWF</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Side: Contact, Price & Visit Booking (4 Columns) -->
+            <div class="col-lg-4">
+                <div class="detail-sidebar">
+                    <!-- Price Tag -->
+                    <div class="mb-3">
+                        <span class="text-muted small d-block uppercase fw-bold">Asking Price</span>
+                        <span class="price-tag">{{ property.price|floatformat:0 }} RWF</span>
+                        {% if property.listing_type == 'rent' %}<span class="text-muted">/ month</span>{% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <!-- Key specifications widget list -->
+                        <div class="spec-item">
+                            <span class="spec-icon"><i class="fa-solid fa-expand"></i></span>
+                            <div>
+                                <span class="d-block text-muted small">Area Size</span>
+                                <span class="fw-bold">{% if property.area_size %}{{ property.area_size }} sqm{% else %}N/A{% endif %}</span>
+                            </div>
+                        </div>
+                        
+                        {% if property.bedrooms %}
+                        <div class="spec-item">
+                            <span class="spec-icon"><i class="fa-solid fa-bed"></i></span>
+                            <div>
+                                <span class="d-block text-muted small">Bedrooms</span>
+                                <span class="fw-bold">{{ property.bedrooms }} Beds</span>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if property.bathrooms %}
+                        <div class="spec-item">
+                            <span class="spec-icon"><i class="fa-solid fa-bath"></i></span>
+                            <div>
+                                <span class="d-block text-muted small">Bathrooms</span>
+                                <span class="fw-bold">{{ property.bathrooms }} Baths</span>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="spec-item">
+                            <span class="spec-icon"><i class="fa-solid fa-city"></i></span>
+                            <div>
+                                <span class="d-block text-muted small">Location</span>
+                                <span class="fw-bold">{{ property.district }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CTA Buttons -->
+                    <div class="d-grid gap-2 mb-4">
+                        <a href="{{ whatsapp_link }}" target="_blank" class="btn btn-success btn-lg py-3"><i class="fa-brands fa-whatsapp me-2"></i>Inquire on WhatsApp</a>
+                        <button class="btn btn-primary btn-lg py-3" data-bs-toggle="modal" data-bs-target="#bookingModal"><i class="fa-solid fa-calendar-days me-2"></i>Book Property Visit</button>
+                    </div>
+
+                    <!-- Map/Sector Box -->
+                    <div class="border-top pt-3 text-muted small">
+                        <p class="mb-1"><i class="fa-solid fa-circle-info text-primary-color me-2"></i> Listings are verified in <b>{{ property.district }} District</b>, <b>{{ property.sector }} Sector</b>.</p>
+                        {% if property.latitude and property.longitude %}
+                            <a href="https://www.google.com/maps/search/?api=1&query={{ property.latitude }},{{ property.longitude }}" target="_blank" class="btn btn-outline-secondary btn-sm w-100 mt-2"><i class="fa-solid fa-map-location-dot me-1"></i>View on Google Maps</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold" id="bookingModalLabel"><i class="fa-solid fa-calendar-check me-2"></i>Book a Visit Request</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST">
+                    <div class="modal-body p-4">
+                        {% csrf_token %}
+                        <p class="text-muted small">Fill this quick reservation form to request a physical visit schedule. Our team will verify and redirect your details to WhatsApp.</p>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Customer Name</label>
+                            {{ form.customer_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Email Address</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Preferred Visit Date</label>
+                            {{ form.booking_date }}
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label small fw-bold">Additional Message</label>
+                            {{ form.message }}
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm px-4">Submit Booking</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox Screen -->
+    <div id="lightbox" class="modal fade" tabindex="-1" style="background-color:rgba(0,0,0,0.9); z-index: 1055;" onclick="closeLightbox()">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content bg-transparent border-0">
+                <div class="modal-body p-0 text-center position-relative">
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 right-0 m-3" style="filter:invert(1);" onclick="closeLightbox()"></button>
+                    <img src="" id="lightboxImg" class="img-fluid rounded shadow-lg" style="max-height:85vh; object-fit:contain;" onclick="event.stopPropagation()">
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function switchGalleryImage(element) {
+        // Change main gallery image source
+        const mainImg = document.getElementById('mainGalleryImg');
+        mainImg.src = element.src;
+        
+        // Remove active class from all thumbnails
+        const thumbs = document.querySelectorAll('.thumb-img');
+        thumbs.forEach(t => t.classList.remove('active'));
+        
+        // Add active class to clicked thumbnail
+        element.classList.add('active');
+    }
+    
+    function openLightbox(src) {
+        const lightbox = new bootstrap.Modal(document.getElementById('lightbox'));
+        document.getElementById('lightboxImg').src = src;
+        lightbox.show();
+    }
+    
+    function closeLightbox() {
+        const myModalEl = document.getElementById('lightbox');
+        const modal = bootstrap.Modal.getInstance(myModalEl);
+        if (modal) {
+            modal.hide();
+        }
+    }
+</script>
+{% endblock %}

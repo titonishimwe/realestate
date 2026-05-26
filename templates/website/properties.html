@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Properties - {{ settings.company_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-sidebar {
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        padding: 1.5rem;
+        border: 1px solid var(--border-color);
+        position: sticky;
+        top: 100px;
+    }
+    
+    .filter-sidebar h5 {
+        font-weight: 700;
+        color: var(--dark-color);
+        margin-bottom: 1.25rem;
+    }
+    
+    .filter-group {
+        margin-bottom: 1.25rem;
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 1.25rem;
+    }
+    
+    .filter-group:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+    }
+    
+    .filter-group label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .filter-group .form-control, .filter-group .form-select {
+        border-color: #cbd5e1;
+        border-radius: 8px;
+    }
+    
+    .page-header {
+        background-color: var(--light-bg);
+        padding: 3rem 0;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 3rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container">
+            <h1 class="fw-bold mb-2">Properties Catalog</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'website:home' %}" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Properties</li>
+                </ol>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Search & Filter Area -->
+    <div class="container mb-5">
+        <div class="row g-4">
+            <!-- Sidebar Filter (3 Cols) -->
+            <div class="col-lg-3">
+                <div class="filter-sidebar">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0"><i class="fa-solid fa-filter me-2 text-primary-color"></i>Filters</h5>
+                        <a href="{% url 'website:properties_list' %}" class="text-decoration-none small text-muted">Clear All</a>
+                    </div>
+                    
+                    <form action="{% url 'website:properties_list' %}" method="GET">
+                        <!-- Search Keyword -->
+                        <div class="filter-group">
+                            <label for="filter-search">Keyword</label>
+                            <input type="text" class="form-control form-control-sm" id="filter-search" name="q" value="{{ request.GET.q }}" placeholder="Title, sector, desc...">
+                        </div>
+                        
+                        <!-- District -->
+                        <div class="filter-group">
+                            <label for="filter-district">Kigali District</label>
+                            <select class="form-select form-select-sm" id="filter-district" name="district">
+                                <option value="">Any District</option>
+                                {% for val, label in districts %}
+                                    <option value="{{ val }}" {% if request.GET.district == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <!-- Property Type -->
+                        <div class="filter-group">
+                            <label for="filter-type">Property Type</label>
+                            <select class="form-select form-select-sm" id="filter-type" name="property_type">
+                                <option value="">Any Type</option>
+                                {% for val, label in property_types %}
+                                    <option value="{{ val }}" {% if request.GET.property_type == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <!-- Listing Type -->
+                        <div class="filter-group">
+                            <label for="filter-listing">Listing Status</label>
+                            <select class="form-select form-select-sm" id="filter-listing" name="listing_type">
+                                <option value="">Any</option>
+                                <option value="sale" {% if request.GET.listing_type == 'sale' %}selected{% endif %}>For Sale</option>
+                                <option value="rent" {% if request.GET.listing_type == 'rent' %}selected{% endif %}>For Rent</option>
+                            </select>
+                        </div>
+
+                        <!-- Price Ranges -->
+                        <div class="filter-group">
+                            <label>Price Range (RWF)</label>
+                            <input type="number" class="form-control form-control-sm mb-2" name="price_min" value="{{ request.GET.price_min }}" placeholder="Min price">
+                            <input type="number" class="form-control form-control-sm" name="price_max" value="{{ request.GET.price_max }}" placeholder="Max price">
+                        </div>
+
+                        <!-- Bedrooms -->
+                        <div class="filter-group">
+                            <label for="filter-beds">Min Bedrooms</label>
+                            <input type="number" class="form-control form-control-sm" id="filter-beds" name="bedrooms" value="{{ request.GET.bedrooms }}" placeholder="e.g. 2">
+                        </div>
+
+                        <!-- Amenities (Switches) -->
+                        <div class="filter-group">
+                            <label>Additional Amenities</label>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" role="switch" id="filter-furnished" name="furnished" value="true" {% if request.GET.furnished == 'true' %}checked{% endif %}>
+                                <label class="form-check-label small" for="filter-furnished">Furnished</label>
+                            </div>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" role="switch" id="filter-parking" name="parking" value="true" {% if request.GET.parking == 'true' %}checked{% endif %}>
+                                <label class="form-check-label small" for="filter-parking">Parking Space</label>
+                            </div>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" role="switch" id="filter-road" name="near_road" value="true" {% if request.GET.near_road == 'true' %}checked{% endif %}>
+                                <label class="form-check-label small" for="filter-road">Near Main Road</label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="filter-center" name="near_city_center" value="true" {% if request.GET.near_city_center == 'true' %}checked{% endif %}>
+                                <label class="form-check-label small" for="filter-center">Near City Center</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-sm w-100 py-2"><i class="fa-solid fa-filter me-1"></i>Apply Filters</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Properties Grid (9 Cols) -->
+            <div class="col-lg-9">
+                <!-- Grid Header Options -->
+                <div class="d-flex justify-content-between align-items-center mb-4 bg-light-bg p-3 rounded-3 border">
+                    <span class="text-muted small fw-medium">Found {{ page_obj.paginator.count }} matches</span>
+                    
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="sort-select" class="small text-muted text-nowrap mb-0">Sort by:</label>
+                        <select class="form-select form-select-sm" id="sort-select" onchange="location = this.value;">
+                            <option value="?{{ url_params }}&sort_by=-created_at" {% if request.GET.sort_by == '-created_at' or not request.GET.sort_by %}selected{% endif %}>Newest First</option>
+                            <option value="?{{ url_params }}&sort_by=price" {% if request.GET.sort_by == 'price' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="?{{ url_params }}&sort_by=-price" {% if request.GET.sort_by == '-price' %}selected{% endif %}>Price: High to Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Properties Grid -->
+                <div class="row g-4">
+                    {% for property in page_obj %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="listing-card">
+                                <div class="card-img-wrapper">
+                                    <span class="badge-type">{{ property.get_listing_type_display }}</span>
+                                    <span class="badge-status">{{ property.get_status_display }}</span>
+                                    <img src="{{ property.featured_image.url }}" class="card-img-top" alt="{{ property.title }}">
+                                </div>
+                                <div class="card-body p-4 d-flex flex-column justify-content-between flex-grow-1">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="text-primary-color font-monospace fw-semibold">{{ property.get_property_type_display }}</span>
+                                            <h5 class="text-primary-color fw-bold mb-0">{{ property.price|floatformat:0 }} RWF{% if property.listing_type == 'rent' %}/mo{% endif %}</h5>
+                                        </div>
+                                        <h6 class="card-title fw-bold text-truncate mb-2">
+                                            <a href="{{ property.get_absolute_url }}" class="text-decoration-none text-dark">{{ property.title }}</a>
+                                        </h6>
+                                        <p class="text-muted small mb-3"><i class="fa-solid fa-location-dot me-1"></i> {{ property.district }}, {{ property.sector }}</p>
+                                    </div>
+                                    
+                                    <div class="border-top pt-3 mt-auto">
+                                        <div class="row text-center g-0">
+                                            {% if property.bedrooms %}
+                                            <div class="col border-end">
+                                                <span class="d-block text-muted small" style="font-size:0.75rem;"><i class="fa-solid fa-bed me-1"></i> Beds</span>
+                                                <span class="fw-semibold text-dark small">{{ property.bedrooms }}</span>
+                                            </div>
+                                            {% endif %}
+                                            {% if property.bathrooms %}
+                                            <div class="col border-end">
+                                                <span class="d-block text-muted small" style="font-size:0.75rem;"><i class="fa-solid fa-bath me-1"></i> Baths</span>
+                                                <span class="fw-semibold text-dark small">{{ property.bathrooms }}</span>
+                                            </div>
+                                            {% endif %}
+                                            {% if property.area_size %}
+                                            <div class="col">
+                                                <span class="d-block text-muted small" style="font-size:0.75rem;"><i class="fa-solid fa-ruler-combined me-1"></i> Size</span>
+                                                <span class="fw-semibold text-dark small">{{ property.area_size }}m²</span>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-12 text-center py-5">
+                            <div class="fs-1 text-muted mb-3"><i class="fa-solid fa-magnifying-glass-minus"></i></div>
+                            <h4 class="fw-bold">No properties match your filters.</h4>
+                            <p class="text-muted">Try clearing some options or refining your search parameters.</p>
+                            <a href="{% url 'website:properties_list' %}" class="btn btn-primary mt-2">View All Properties</a>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <nav class="mt-5" aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ url_params }}" aria-label="Previous">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                    <li class="page-item"><a class="page-link" href="?page={{ num }}&{{ url_params }}">{{ num }}</a></li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ url_params }}" aria-label="Next">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

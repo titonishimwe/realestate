@@ -1,0 +1,155 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+    <!-- Metric Cards Grid -->
+    <div class="row g-4 mb-5">
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card">
+                <div>
+                    <span class="d-block text-muted small fw-semibold uppercase mb-1">Total Properties</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_properties }}</h3>
+                </div>
+                <div class="metric-icon bg-primary-light">
+                    <i class="fa-solid fa-house-chimney"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card">
+                <div>
+                    <span class="d-block text-muted small fw-semibold uppercase mb-1">Total Vehicles</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_cars }}</h3>
+                </div>
+                <div class="metric-icon bg-success-light text-success" style="background-color:rgba(25,135,84,0.08);">
+                    <i class="fa-solid fa-car"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card">
+                <div>
+                    <span class="d-block text-muted small fw-semibold uppercase mb-1">Total Inquiries</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_bookings }}</h3>
+                    {% if pending_bookings > 0 %}
+                        <span class="badge bg-warning text-dark small">{{ pending_bookings }} pending</span>
+                    {% endif %}
+                </div>
+                <div class="metric-icon bg-warning-light text-warning" style="background-color:rgba(255,193,7,0.08);">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card">
+                <div>
+                    <span class="d-block text-muted small fw-semibold uppercase mb-1">Listing Views</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_views }}</h3>
+                </div>
+                <div class="metric-icon bg-info-light text-info" style="background-color:rgba(13,202,240,0.08);">
+                    <i class="fa-solid fa-eye"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tables row -->
+    <div class="row g-4">
+        <!-- Recent Bookings Table (8 Columns) -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-receipt text-primary-color me-2"></i>Recent Inquiries</h5>
+                    <a href="{% url 'dashboard:booking_list' %}" class="btn btn-outline-primary btn-sm">View All Inquiries</a>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Customer</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in recent_bookings %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-dark">{{ booking.customer_name }}</div>
+                                        <div class="text-muted small">{{ booking.phone }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if booking.booking_type == 'property' %}bg-primary-light{% else %}bg-success-light text-success{% endif %} small">
+                                            {{ booking.get_booking_type_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ booking.booking_date }}</td>
+                                    <td>
+                                        {% if booking.status == 'pending' %}
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        {% elif booking.status == 'approved' %}
+                                            <span class="badge bg-success">Approved</span>
+                                        {% elif booking.status == 'rejected' %}
+                                            <span class="badge bg-danger">Rejected</span>
+                                        {% else %}
+                                            <span class="badge bg-info text-dark">Suggested Alt</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{% url 'dashboard:booking_detail' booking.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-magnifying-glass me-1"></i>Review</a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">No recent bookings recorded.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Popular Listings Sidebar (4 Columns) -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-fire text-danger me-2"></i>Most Viewed Properties</h5>
+                <ul class="list-group list-group-flush">
+                    {% for prop in popular_properties %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-bottom">
+                            <div class="text-truncate me-2" style="max-width:200px;">
+                                <a href="{% url 'website:property_detail' prop.slug %}" class="text-decoration-none text-dark small fw-semibold" target="_blank">{{ prop.title }}</a>
+                                <span class="d-block text-muted small" style="font-size:0.75rem;">{{ prop.get_property_type_display }}</span>
+                            </div>
+                            <span class="badge bg-light text-dark rounded-pill"><i class="fa-solid fa-eye me-1"></i>{{ prop.views_count }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item px-0 text-muted py-3 text-center">No property statistics yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-fire text-danger me-2"></i>Popular Vehicles</h5>
+                <ul class="list-group list-group-flush">
+                    {% for vehicle in popular_cars %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-bottom">
+                            <div class="text-truncate me-2" style="max-width:200px;">
+                                <a href="{% url 'website:car_detail' vehicle.slug %}" class="text-decoration-none text-dark small fw-semibold" target="_blank">{{ vehicle.name }}</a>
+                                <span class="d-block text-muted small" style="font-size:0.75rem;">{{ vehicle.brand }}</span>
+                            </div>
+                            <span class="badge bg-light text-dark rounded-pill"><i class="fa-solid fa-eye me-1"></i>{{ vehicle.views_count }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item px-0 text-muted py-3 text-center">No vehicle rental statistics yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endblock %}

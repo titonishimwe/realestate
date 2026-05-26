@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - {{ settings.company_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background-color: var(--light-bg);
+        padding: 3rem 0;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 3rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container">
+            <h1 class="fw-bold mb-2">About Our Company</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'website:home' %}" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">About Us</li>
+                </ol>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container mb-5">
+        <div class="row g-5 align-items-center mb-5">
+            <div class="col-lg-6">
+                <span class="badge bg-primary-light text-primary-color px-3 py-2 rounded mb-2 fw-semibold">WHO WE ARE</span>
+                <h2 class="fw-bold text-dark mb-4">Dedicated to Simplifying Property Transactions in Rwanda</h2>
+                <div class="text-muted fs-5 mb-4" style="line-height:1.7;">
+                    {{ settings.about_text }}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                {% if settings.hero_background %}
+                    <img src="{{ settings.hero_background.url }}" class="img-fluid rounded-4 shadow" alt="About us">
+                {% else %}
+                    <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80" class="img-fluid rounded-4 shadow" alt="About us">
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Mission & Vision Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="p-5 rounded-4 shadow-sm bg-white border h-100">
+                    <div class="fs-1 text-primary-color mb-3"><i class="fa-solid fa-bullseye"></i></div>
+                    <h3 class="fw-bold text-dark mb-3">Our Mission</h3>
+                    <p class="text-muted mb-0 fs-5" style="line-height:1.6;">{{ settings.about_mission }}</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-5 rounded-4 shadow-sm bg-white border h-100">
+                    <div class="fs-1 text-primary-color mb-3"><i class="fa-solid fa-eye"></i></div>
+                    <h3 class="fw-bold text-dark mb-3">Our Vision</h3>
+                    <p class="text-muted mb-0 fs-5" style="line-height:1.6;">{{ settings.about_vision }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rwanda Market Trust Banner -->
+        <div class="bg-light border rounded-4 p-5 text-center">
+            <h3 class="fw-bold text-dark mb-3">Operating Across Kigali & Key Districts</h3>
+            <p class="text-muted max-width-700 mx-auto mb-4">We cover prime locations in Gasabo, Kicukiro, and Nyarugenge. Our listings are completely physically verified, eliminating middle-man transaction risks.</p>
+            <div class="row g-3 justify-content-center text-primary-color fw-bold">
+                <div class="col-auto border-end px-3">NYARUTARAMA</div>
+                <div class="col-auto border-end px-3">KIMIHURURA</div>
+                <div class="col-auto border-end px-3">KACYIRU</div>
+                <div class="col-auto border-end px-3">KIBAGABAGA</div>
+                <div class="col-auto border-end px-3">GISOZI</div>
+                <div class="col-auto px-3">REMERA</div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

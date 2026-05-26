@@ -1,0 +1,43 @@
+/* Rwanda Real Estate Template - Custom Global Styles */
+
+/* Micro-animations */
+.hover-shadow-sm {
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.hover-shadow-sm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+/* Image gallery action button display on hover */
+.gallery-item .btn-danger {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.gallery-item:hover .btn-danger {
+    opacity: 1;
+}
+
+/* Lightbox zoom effect */
+#lightboxImg {
+    transition: transform 0.3s ease;
+}
+
+#lightboxImg:hover {
+    transform: scale(1.02);
+}
+
+/* Custom badges */
+.bg-success-light {
+    background-color: rgba(25, 135, 84, 0.08) !important;
+}
+
+.bg-warning-light {
+    background-color: rgba(255, 193, 7, 0.08) !important;
+}
+
+.bg-danger-light {
+    background-color: rgba(220, 53, 69, 0.08) !important;
+}

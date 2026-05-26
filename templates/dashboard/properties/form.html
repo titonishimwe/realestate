@@ -1,0 +1,160 @@
+{% extends 'dashboard/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-0">{{ title }}</h3>
+            <p class="text-muted small mb-0">Fill out listing specifications, price tags, district maps, and media assets.</p>
+        </div>
+        <a href="{% url 'dashboard:property_list' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i>Back to List</a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Form (8 Columns) -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            {{ form.title|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.property_type|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.listing_type|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.price|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.featured_image|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.district|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.sector|as_crispy_field }}
+                        </div>
+
+                        <div class="col-md-4">
+                            {{ form.bedrooms|as_crispy_field }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.bathrooms|as_crispy_field }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.area_size|as_crispy_field }}
+                        </div>
+
+                        <div class="col-12">
+                            {{ form.description|as_crispy_field }}
+                        </div>
+
+                        <!-- Amenities -->
+                        <div class="col-12 border-top pt-3 mt-3">
+                            <h6 class="fw-bold mb-3"><i class="fa-solid fa-list-check me-2"></i>Select Amenities & Proximity</h6>
+                            <div class="row g-3">
+                                <div class="col-sm-6 col-md-3">
+                                    {{ form.furnished|as_crispy_field }}
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    {{ form.parking|as_crispy_field }}
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    {{ form.near_road|as_crispy_field }}
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    {{ form.near_city_center|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status & Map Coordinates -->
+                        <div class="col-12 border-top pt-3 mt-3">
+                            <h6 class="fw-bold mb-3"><i class="fa-solid fa-map-location-dot me-2"></i>Map Settings & Status</h6>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    {{ form.status|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4">
+                                    {{ form.latitude|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4">
+                                    {{ form.longitude|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.virtual_tour_url|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 d-flex align-items-center mt-lg-4 pt-lg-2">
+                                    {{ form.featured|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bulk Gallery Upload -->
+                        <div class="col-12 border-top pt-3 mt-3">
+                            <h6 class="fw-bold mb-3"><i class="fa-solid fa-images me-2"></i>Upload Gallery Images</h6>
+                            <label for="gallery-files" class="form-label small text-muted">Select multiple images at once to attach to the property's slider.</label>
+                            <input class="form-control" type="file" id="gallery-files" name="gallery_images" multiple accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'dashboard:property_list' %}" class="btn btn-light">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">Save Property</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Gallery Manager Sidebar (4 Columns, only in Edit Mode) -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-images me-2 text-primary-color"></i>Gallery Photos</h5>
+                {% if property %}
+                    <p class="text-muted small">Current photos uploaded for this listing. Click the trash icon to delete an image immediately.</p>
+                    
+                    <div class="row g-2">
+                        <!-- Featured Image Thumbnail -->
+                        <div class="col-6 position-relative">
+                            <div class="ratio ratio-4x3 border rounded bg-light overflow-hidden">
+                                <img src="{{ property.featured_image.url }}" class="img-fluid object-fit-cover" alt="Main photo">
+                            </div>
+                            <span class="badge bg-primary position-absolute bottom-0 start-0 m-1">Cover</span>
+                        </div>
+                        
+                        <!-- Gallery Images -->
+                        {% for img in property.images.all %}
+                            <div class="col-6 position-relative gallery-item">
+                                <div class="ratio ratio-4x3 border rounded bg-light overflow-hidden">
+                                    <img src="{{ img.image.url }}" class="img-fluid object-fit-cover" alt="Gallery photo">
+                                </div>
+                                <form method="POST" action="{% url 'dashboard:property_edit' property.id %}" class="position-absolute top-0 end-0 m-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="delete_image_id" value="{{ img.id }}">
+                                    <button type="submit" class="btn btn-xs btn-danger p-1 rounded-circle" style="line-height:1;width:24px;height:24px;display:flex;align-items:center;justify-content:center;" title="Delete image">
+                                        <i class="fa-solid fa-xmark text-white" style="font-size:10px;"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        {% empty %}
+                            <div class="col-12 py-3 text-center text-muted small">
+                                No additional gallery images uploaded. Use the bulk selector to add more.
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5 small">
+                        <i class="fa-solid fa-image-portrait fs-3 mb-2"></i>
+                        <p class="mb-0">Gallery photo manager is only available when editing an existing property.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

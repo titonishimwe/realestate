@@ -1,0 +1,542 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section styling */
+    .hero-section {
+        position: relative;
+        {% if settings.hero_background %}
+            background: linear-gradient(rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.65)), url("{{ settings.hero_background.url }}") no-repeat center center/cover;
+        {% else %}
+            background: linear-gradient(rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.65)), url("https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1920&q=80") no-repeat center center/cover;
+        {% endif %}
+        padding: 8rem 0;
+        color: #ffffff;
+        text-align: center;
+    }
+    
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        margin-bottom: 1.5rem;
+    }
+    
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.2rem;
+        }
+        .hero-section {
+            padding: 5rem 0;
+        }
+    }
+    
+    .hero-subtitle {
+        font-size: 1.2rem;
+        font-weight: 300;
+        color: #cbd5e1;
+        max-width: 700px;
+        margin: 0 auto 3rem;
+    }
+
+    /* Smart Search Panel */
+    .search-panel {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        max-width: 950px;
+        margin: 0 auto;
+        color: var(--dark-color);
+        text-align: left;
+    }
+    
+    .search-panel label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+    
+    .search-panel .form-select, .search-panel .form-control {
+        border-color: #cbd5e1;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+    }
+    
+    .search-panel .form-select:focus, .search-panel .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+    }
+
+    /* Category Cards */
+    .category-card {
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background-color: #ffffff;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: var(--dark-color);
+        display: block;
+        height: 100%;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary-color);
+        box-shadow: 0 10px 25px rgba(var(--primary-rgb), 0.08);
+    }
+    
+    .category-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background-color: rgba(var(--primary-rgb), 0.08);
+        color: var(--primary-color);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1.25rem;
+        transition: all 0.3s ease;
+    }
+    
+    .category-card:hover .category-icon {
+        background-color: var(--primary-color);
+        color: #ffffff;
+    }
+
+    /* Section Styling */
+    .section-title {
+        font-weight: 800;
+        color: var(--dark-color);
+        margin-bottom: 1rem;
+        position: relative;
+    }
+    
+    .section-subtitle {
+        color: #64748b;
+        max-width: 600px;
+        margin: 0 auto 3rem;
+    }
+    
+    .divider {
+        width: 60px;
+        height: 4px;
+        background-color: var(--secondary-color);
+        margin: 0 auto 1.5rem;
+        border-radius: 2px;
+    }
+
+    /* Testimonials Carousel Styling */
+    .testimonial-carousel {
+        padding: 3rem 0;
+    }
+    
+    .testimonial-item {
+        background-color: #ffffff;
+        border-radius: 12px;
+        padding: 2.5rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        max-width: 800px;
+        margin: 0 auto;
+        border-left: 5px solid var(--primary-color);
+    }
+    
+    .testimonial-text {
+        font-style: italic;
+        font-size: 1.1rem;
+        color: #475569;
+        line-height: 1.7;
+    }
+    
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-top: 1.5rem;
+    }
+    
+    .testimonial-img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    /* CTA Section */
+    .cta-banner {
+        background: linear-gradient(135deg, var(--dark-color) 0%, rgba(var(--primary-rgb), 0.9) 100%);
+        border-radius: 16px;
+        padding: 4rem 3rem;
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .cta-banner::before {
+        content: '';
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 50%;
+        top: -100px;
+        right: -100px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="hero-title">{{ settings.hero_title }}</h1>
+            <p class="hero-subtitle">{{ settings.hero_subtitle }}</p>
+            
+            <!-- Smart Search Filter -->
+            <div class="search-panel">
+                <form action="{% url 'website:properties_list' %}" method="GET">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="search-location">District</label>
+                            <select class="form-select" id="search-location" name="district">
+                                <option value="">Any District</option>
+                                {% for val, label in districts %}
+                                    <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label for="search-type">Property Type</label>
+                            <select class="form-select" id="search-type" name="property_type">
+                                <option value="">Any Type</option>
+                                {% for val, label in property_types %}
+                                    <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-2">
+                            <label for="search-listing">Buy/Rent</label>
+                            <select class="form-select" id="search-listing" name="listing_type">
+                                <option value="">Any</option>
+                                <option value="sale">For Sale</option>
+                                <option value="rent">For Rent</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-2">
+                            <label for="search-price">Max Price (RWF)</label>
+                            <input type="number" class="form-control" id="search-price" name="price_max" placeholder="e.g. 500000">
+                        </div>
+                        
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100 py-2"><i class="fa-solid fa-magnifying-glass me-2"></i>Search</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Grid -->
+    <section class="py-5 bg-light-bg">
+        <div class="container py-4">
+            <div class="text-center">
+                <h2 class="section-title">Explore Listing Categories</h2>
+                <div class="divider"></div>
+                <p class="section-subtitle">Find verified properties and premium transport options in Kigali and across Rwanda.</p>
+            </div>
+            
+            <div class="row g-4 mt-2">
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <a href="{% url 'website:properties_list' %}?property_type=house" class="category-card">
+                        <div class="category-icon"><i class="fa-solid fa-house"></i></div>
+                        <h6>Houses</h6>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <a href="{% url 'website:properties_list' %}?property_type=apartment" class="category-card">
+                        <div class="category-icon"><i class="fa-solid fa-building-user"></i></div>
+                        <h6>Apartments</h6>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <a href="{% url 'website:properties_list' %}?property_type=plot" class="category-card">
+                        <div class="category-icon"><i class="fa-solid fa-map"></i></div>
+                        <h6>Land Plots</h6>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <a href="{% url 'website:properties_list' %}?property_type=office" class="category-card">
+                        <div class="category-icon"><i class="fa-solid fa-briefcase"></i></div>
+                        <h6>Offices</h6>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <a href="{% url 'website:properties_list' %}?property_type=commercial" class="category-card">
+                        <div class="category-icon"><i class="fa-solid fa-shop"></i></div>
+                        <h6>Commercial</h6>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <a href="{% url 'website:cars_list' %}" class="category-card">
+                        <div class="category-icon"><i class="fa-solid fa-car"></i></div>
+                        <h6>Car Rentals</h6>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Properties -->
+    <section class="py-5">
+        <div class="container py-4">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h2 class="section-title text-start mb-0">Featured Properties</h2>
+                    <p class="text-muted mt-2 mb-0">Handpicked verified property listings in Kigali's prime locations</p>
+                </div>
+                <a href="{% url 'website:properties_list' %}" class="btn btn-outline-primary">View All Properties</a>
+            </div>
+            
+            <div class="row g-4">
+                {% for property in featured_properties %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="listing-card">
+                            <div class="card-img-wrapper">
+                                <span class="badge-type">{{ property.get_listing_type_display }}</span>
+                                <span class="badge-status">{{ property.get_status_display }}</span>
+                                <img src="{{ property.featured_image.url }}" class="card-img-top" alt="{{ property.title }}">
+                            </div>
+                            <div class="card-body p-4 d-flex flex-column justify-content-between flex-grow-1">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-primary-color font-monospace fw-semibold">{{ property.get_property_type_display }}</span>
+                                        <h5 class="text-primary-color fw-bold mb-0">{{ property.price|floatformat:0 }} RWF{% if property.listing_type == 'rent' %}/mo{% endif %}</h5>
+                                    </div>
+                                    <h5 class="card-title fw-bold text-truncate mb-2">
+                                        <a href="{{ property.get_absolute_url }}" class="text-decoration-none text-dark">{{ property.title }}</a>
+                                    </h5>
+                                    <p class="text-muted mb-3"><i class="fa-solid fa-location-dot me-1"></i> {{ property.district }}, {{ property.sector }}</p>
+                                </div>
+                                
+                                <div class="border-top pt-3 mt-auto">
+                                    <div class="row text-center g-0">
+                                        {% if property.bedrooms %}
+                                        <div class="col border-end">
+                                            <span class="d-block text-muted small"><i class="fa-solid fa-bed me-1"></i> Beds</span>
+                                            <span class="fw-semibold text-dark">{{ property.bedrooms }}</span>
+                                        </div>
+                                        {% endif %}
+                                        {% if property.bathrooms %}
+                                        <div class="col border-end">
+                                            <span class="d-block text-muted small"><i class="fa-solid fa-bath me-1"></i> Baths</span>
+                                            <span class="fw-semibold text-dark">{{ property.bathrooms }}</span>
+                                        </div>
+                                        {% endif %}
+                                        {% if property.area_size %}
+                                        <div class="col">
+                                            <span class="d-block text-muted small"><i class="fa-solid fa-ruler-combined me-1"></i> Size</span>
+                                            <span class="fw-semibold text-dark">{{ property.area_size }}m²</span>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12 text-center py-5">
+                        <i class="fa-solid fa-house-chimney text-muted fs-1 mb-3"></i>
+                        <p class="text-muted">No featured properties found. Visit standard listings.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Cars -->
+    <section class="py-5 bg-light-bg">
+        <div class="container py-4">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h2 class="section-title text-start mb-0">Vehicle Rentals</h2>
+                    <p class="text-muted mt-2 mb-0">Premium vehicles for rent, self-drive or driver options in Kigali</p>
+                </div>
+                <a href="{% url 'website:cars_list' %}" class="btn btn-outline-primary">View All Vehicles</a>
+            </div>
+            
+            <div class="row g-4">
+                {% for car in featured_cars %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="listing-card">
+                            <div class="card-img-wrapper">
+                                <span class="badge-type">Car Rental</span>
+                                <span class="badge-status">{% if car.availability %}Available{% else %}Booked{% endif %}</span>
+                                <img src="{{ car.image.url }}" class="card-img-top" alt="{{ car.name }}">
+                            </div>
+                            <div class="card-body p-4 d-flex flex-column justify-content-between flex-grow-1">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-muted font-monospace fw-semibold">{{ car.brand }}</span>
+                                        <h5 class="text-primary-color fw-bold mb-0">{{ car.rental_price|floatformat:0 }} RWF/day</h5>
+                                    </div>
+                                    <h5 class="card-title fw-bold mb-3">
+                                        <a href="{{ car.get_absolute_url }}" class="text-decoration-none text-dark">{{ car.name }}</a>
+                                    </h5>
+                                </div>
+                                
+                                <div class="border-top pt-3 mt-auto">
+                                    <div class="row text-center g-2 text-muted small">
+                                        <div class="col-4 border-end">
+                                            <i class="fa-solid fa-gears d-block mb-1 text-primary-color"></i>
+                                            {{ car.get_transmission_display }}
+                                        </div>
+                                        <div class="col-4 border-end">
+                                            <i class="fa-solid fa-chair d-block mb-1 text-primary-color"></i>
+                                            {{ car.seats }} Seats
+                                        </div>
+                                        <div class="col-4">
+                                            <i class="fa-solid fa-gas-pump d-block mb-1 text-primary-color"></i>
+                                            {{ car.get_fuel_type_display }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12 text-center py-5">
+                        <i class="fa-solid fa-car text-muted fs-1 mb-3"></i>
+                        <p class="text-muted">No rental vehicles available at the moment.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section class="py-5">
+        <div class="container py-4">
+            <div class="text-center">
+                <h2 class="section-title">Why Choose {{ settings.company_name }}</h2>
+                <div class="divider"></div>
+                <p class="section-subtitle">We are committed to providing premium real estate solutions and vehicles in Kigali.</p>
+            </div>
+            
+            <div class="row g-4 mt-2">
+                <div class="col-lg-3 col-md-6 text-center">
+                    <div class="px-4 py-4 rounded-4 shadow-sm h-100 bg-white border border-light">
+                        <div class="fs-1 text-primary-color mb-3"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h5 class="fw-bold mb-3">Verified Listings</h5>
+                        <p class="text-muted mb-0 small">Every house, land plot, or apartment is physically verified by our agents to prevent scams.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 text-center">
+                    <div class="px-4 py-4 rounded-4 shadow-sm h-100 bg-white border border-light">
+                        <div class="fs-1 text-primary-color mb-3"><i class="fa-brands fa-whatsapp"></i></div>
+                        <h5 class="fw-bold mb-3">WhatsApp First</h5>
+                        <p class="text-muted mb-0 small">No complicated systems. Directly query listing agents and arrange negotiations on WhatsApp.</p>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 text-center">
+                    <div class="px-4 py-4 rounded-4 shadow-sm h-100 bg-white border border-light">
+                        <div class="fs-1 text-primary-color mb-3"><i class="fa-solid fa-calendar-check"></i></div>
+                        <h5 class="fw-bold mb-3">Easy Visit Booking</h5>
+                        <p class="text-muted mb-0 small">Book property visits with a single click. Receive quick SMS, Email, or WhatsApp verification updates.</p>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 text-center">
+                    <div class="px-4 py-4 rounded-4 shadow-sm h-100 bg-white border border-light">
+                        <div class="fs-1 text-primary-color mb-3"><i class="fa-solid fa-handshake"></i></div>
+                        <h5 class="fw-bold mb-3">Professional Support</h5>
+                        <p class="text-muted mb-0 small">Our support team guarantees professional assistance for property paperwork and legal title verification.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    {% if testimonials %}
+    <section class="py-5 bg-light-bg">
+        <div class="container py-4">
+            <div class="text-center">
+                <h2 class="section-title">What Our Clients Say</h2>
+                <div class="divider"></div>
+                <p class="section-subtitle">Read feedback from our happy clients who bought/rented homes or hired cars from us.</p>
+            </div>
+            
+            <div id="testimonialCarousel" class="carousel slide testimonial-carousel mt-2" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    {% for testimonial in testimonials %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            <div class="testimonial-item">
+                                <p class="testimonial-text">"{{ testimonial.message }}"</p>
+                                <div class="testimonial-author">
+                                    {% if testimonial.image %}
+                                        <img src="{{ testimonial.image.url }}" alt="{{ testimonial.name }}" class="testimonial-img">
+                                    {% else %}
+                                        <div class="testimonial-img bg-primary-light d-flex align-items-center justify-content-center text-primary-color fw-bold">
+                                            {{ testimonial.name|slice:":2"|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <h6 class="fw-bold text-dark mb-0">{{ testimonial.name }}</h6>
+                                        <small class="text-muted">{{ testimonial.role }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                {% if testimonials|length > 1 %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon bg-dark rounded-circle p-2" aria-hidden="true" style="width:2rem;height:2rem;background-size:60%;"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon bg-dark rounded-circle p-2" aria-hidden="true" style="width:2rem;height:2rem;background-size:60%;"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- CTA Section -->
+    <section class="py-5">
+        <div class="container py-4">
+            <div class="cta-banner shadow">
+                <div class="row align-items-center">
+                    <div class="col-lg-8 mb-4 mb-lg-0">
+                        <h2 class="fw-bold mb-3">Ready to find a property in Kigali?</h2>
+                        <p class="mb-0 text-white-50 fs-5">We are ready to guide you. Contact us now to schedule property visits or to consult with our registered land transaction agents.</p>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <a href="{% url 'website:contact' %}" class="btn btn-secondary btn-lg me-2 mb-2 mb-sm-0"><i class="fa-solid fa-envelope me-2"></i>Write To Us</a>
+                        {% if settings.whatsapp_number %}
+                            <a href="https://wa.me/{{ settings.whatsapp_number|cut:'+'|cut:' ' }}?text=Hello%20{{ settings.company_name }},%20I'm%20looking%20for%20a%20property/car%20in%20Kigali." class="btn btn-light btn-lg text-success mb-2 mb-sm-0" target="_blank">
+                                <i class="fa-brands fa-whatsapp me-2"></i>WhatsApp Chat
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
